@@ -1,0 +1,31 @@
+import { Coinbase, Wallet } from "@coinbase/coinbase-sdk";
+
+/**
+ * Registers your first Basename on the Base network.
+ * Requirements: You must have a small amount of ETH on Base for the registration fee.
+ */
+async function registerFirstBasename(name: string) {
+    // Initialize the SDK (Ensure your API keys are in environment variables)
+    const coinbase = new Coinbase();
+    
+    // Create or load your Base wallet
+    const wallet = await Wallet.create({ networkId: "base-mainnet" });
+
+    console.log(`Checking availability for: ${name}.base.eth...`);
+
+    try {
+        // Define the registration parameters
+        // Fees vary by name length (e.g., 10+ characters are ~0.0001 ETH/year)
+        const registration = await wallet.registerBasename({
+            name: name,
+            amountOfYears: 1
+        });
+
+        await registration.wait();
+        console.log(`Success! You are now the owner of ${name}.base.eth`);
+    } catch (error) {
+        console.error("Registration failed. Name might be taken or funds are insufficient.", error);
+    }
+}
+
+registerFirstBasename("first-explorer");
